@@ -1,0 +1,44 @@
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+*.md
+process.md
+
+# Tests and development files
+test.http
+*.test
+
+# Environment files (will be passed separately)
+.env
+.env.local
+.env.example
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies (will be downloaded in container)
+vendor/
+
+# Build artifacts
+main
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Docker files
+Dockerfile*
+docker-compose*

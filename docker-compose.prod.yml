@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  app:
+    image: ghcr.io/3dots-Studios/golang-service:latest
+    ports:
+      - "80:3000"  # Map port 80 to your app (no Nginx needed)
+    env_file:
+      - .env.production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - gridguard-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gridguard_production}
+      POSTGRES_USER: ${DB_USER:-gridguard_user}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-gridguard_user} -d ${DB_NAME:-gridguard_production}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gridguard-network
+
+networks:
+  gridguard-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
